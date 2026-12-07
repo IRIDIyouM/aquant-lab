@@ -1,7 +1,14 @@
+import json
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import date, timedelta
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
 
 from aquant.data import Bar
+from aquant.__main__ import main
 from aquant.etf_data import FUNDS, panel_from
 from aquant.rotation import Account, evaluate, paired_interval, score_month
 
@@ -23,6 +30,17 @@ def run(days, panel):
 
 
 class RotationTests(unittest.TestCase):
+    def test_packaged_experiment_runs_without_network(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            html, out = Path(tmp) / "report.html", Path(tmp) / "result.json"
+            with patch("aquant.data.urlopen", side_effect=AssertionError("offline")), redirect_stdout(StringIO()):
+                main(["etf", "--out", str(html), "--json", str(out)])
+            result = json.loads(out.read_bytes())
+            self.assertEqual(len(result["months"]), 72)
+            self.assertEqual(result["permutations"]["count"], 24)
+            self.assertAlmostEqual(result["metrics"]["holdout"]["trend"]["total"], .02545117, places=6)
+            self.assertNotIn("__DATA__", html.read_text(encoding="utf-8"))
+
     def test_rebalance_pays_for_trades_and_conserves_cash(self):
         account = Account(["a", "b"])
         prices = {"a": 8, "b": 20}

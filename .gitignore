@@ -5,6 +5,7 @@ snapshots/
 .venv/
 legacy/
 examples/*.json
+!examples/etf-returns.json
 examples/visionox-report.html
 .env
 .env.*

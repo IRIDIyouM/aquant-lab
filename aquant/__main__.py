@@ -7,20 +7,17 @@ from pathlib import Path
 from .data import fetch_snapshot, read_snapshot, write_atomic
 from .portfolio import compare, comparison_csv, csv_text
 from .research import Costs, DEFAULT_WINDOWS, analyze
-from .etf_data import FUNDS, fetch_panel, load_panel
+from .etf_data import FUNDS, export_returns, fetch_panel, load_panel
 from .rotation import MODELS, evaluate
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "examples" / "visionox-2024-2025.json"
-ETF_EXAMPLE = ROOT / "examples" / "etf-2019-2025.json"
+ETF_EXAMPLE = ROOT / "examples" / "etf-returns.json"
 
 
 def etf_report(args):
     path = args.data or ETF_EXAMPLE
     distinct_paths(path, args.out, args.json)
-    if args.data is None and not path.exists():
-        print("首次运行，正在下载 2019–2025 年真实 ETF 行情快照。")
-        fetch_panel("2019-01-01", "2025-12-31", path)
     days, panel, meta = load_panel(path)
     result = evaluate(days, panel, args.start_month, args.holdout_month, args.windows,
                       args.picks, args.cost_bps)
@@ -112,6 +109,7 @@ def main(argv=None):
     download.add_argument("--start", required=True)
     download.add_argument("--end", required=True)
     download.add_argument("--out", required=True, type=Path)
+    download.add_argument("--returns-out", type=Path, help="另存隔夜与日内收益率面板，可离线回放")
     fetch = sub.add_parser("fetch", help="下载股票、指数及公告，校验以后写入快照")
     fetch.add_argument("--symbol", required=True, help="股票，例如 sz002387")
     fetch.add_argument("--benchmark", default="sh000300", help="指数，默认沪深 300")
@@ -145,7 +143,10 @@ def main(argv=None):
         if args.action == "etf":
             etf_report(args)
         elif args.action == "etf-fetch":
+            distinct_paths(args.out, args.returns_out)
             count = fetch_panel(args.start, args.end, args.out)
+            if args.returns_out:
+                export_returns(args.out, args.returns_out)
             print("已保存 %d 个基准交易日  %s" % (count, args.out.resolve()))
         elif args.action == "fetch":
             payload = fetch_snapshot(args.symbol, args.benchmark, args.start, args.end)

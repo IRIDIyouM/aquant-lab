@@ -13,7 +13,7 @@ python -m aquant etf
 Start-Process .\runs\etf.html
 ```
 
-第一次运行会抓取腾讯的 2019–2025 年日线并校验快照，已有快照时全程离线。macOS 或 Linux 可直接用浏览器打开 `runs/etf.html`。也可直接下载成品报告，在没有 Python 的电脑上逐月复盘。
+克隆后可断网运行。随仓库提供由真实前复权行情计算的隔夜和日内收益率，组合用这两项重建相对开收盘价。macOS 或 Linux 可直接用浏览器打开 `runs/etf.html`。也可直接下载成品报告，在没有 Python 的电脑上逐月复盘。
 
 1. 在「还原一个月的决策」选择 **2024-01**。站在 2023-12-29 收盘时，分别计算四只 ETF 在过去 21、63、126 个交易日的涨幅。在每个窗口排一次名，取平均名次前两只。各占一半资金，若某只的三个窗口中少于两个上涨，其份额留在现金。这个月四只 ETF 的正收益票数都是 0。
 2. 点击「揭晓当月表现」，再看完整留出期。2024–2025 年，期初等权持有累计 **+51.20%**，每月恢复等权 **+51.69%**，仅持排名前两只 **+35.78%**，再加趋势过滤 **+2.55%**。前一月避开下跌，仍可能错过后续上涨。报告支持切回 2020–2023 年观察期。2019 年供指标预热。
@@ -24,6 +24,8 @@ python -m aquant etf --cost-bps 15 --out runs/etf-cost15.html --json runs/etf-co
 python -m aquant etf --help
 python -m unittest discover -s tests -v
 ```
+
+需要刷新行情时，可用 `python -m aquant etf-fetch --start 2019-01-01 --end 2025-12-31 --out snapshots/etf.json --returns-out snapshots/returns.json`。随后用 `python -m aquant etf --data snapshots/etf.json` 重跑。公共接口偶尔返回 501，内置收益率样本可继续使用。
 
 ### 如何判断一个信号值得继续研究
 
@@ -99,7 +101,7 @@ python -m unittest discover -s tests -v
 | `tests/` | 信号与成交时序、费用、未来数据隔离、公告去重、组合回撤等回归测试 |
 | `runs/`、`snapshots/` | 示例命令生成的研究输出和后续采集数据 |
 
-代码采用 [MIT 许可证](LICENSE)。行情及公告来自第三方，公开仓库只分发代码与研究结果，原始行情和公告由使用者从相应数据源获取。
+代码采用 [MIT 许可证](LICENSE)。行情及公告来自第三方。示例含派生收益率和研究结果，原始报价、成交量和公告快照由使用者从相应数据源获取。
 
 ## 对标与后续改进
 

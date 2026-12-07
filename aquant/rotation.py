@@ -33,7 +33,8 @@ def score_month(marks, end, windows, picks):
         for s, series in marks.items():
             if series[end - horizon] is None or series[end] is None:
                 raise ValueError(s + " 在信号窗口起点或终点没有历史估值")
-            moves[s] = series[end] / series[end - horizon] - 1
+            # Normalized and quoted prices should tie at the same precision.
+            moves[s] = round(series[end] / series[end - horizon] - 1, 12)
         for s, value in moves.items():
             better = sum(other > value for other in moves.values())
             tied = sum(other == value for other in moves.values())
