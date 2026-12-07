@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>宽基 ETF 月度轮动 · A 股研究台</title>
+  <style>/*STYLE*/
+    #decision select{font-variant-numeric:tabular-nums}
+    #chart{width:100%;height:250px;display:block}.swatch{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px}
+    #stats td:first-child{white-space:nowrap}.result{font-size:1.04rem;color:var(--teal);font-weight:600}
+    .bounds{overflow-wrap:anywhere}.trial{border-left:3px solid #97ada2;padding-left:14px}
+    code{font-family:"IBM Plex Mono",Consolas,monospace}
+  </style>
+</head>
+<body>
+<nav aria-label="主要内容"><div><strong>A 股研究台</strong><a href="#performance">策略比较</a><a href="#decision">逐月复盘</a><a href="#checks">稳健性</a></div></nav>
+<header><div><h1>宽基 ETF 月度轮动</h1><p id="intro"></p></div></header>
+<main>
+<section id="performance">
+  <div class="head"><h2>多做一次择时，值不值得？</h2>
+  <label>评估区间 <select id="phase"><option value="holdout">留出期</option><option value="observation">观察期</option></select></label></div>
+  <p class="note" id="range"></p>
+  <div id="legend" class="legend"></div><canvas id="chart" role="img" aria-label="四种策略在所选区间的归一化净值"></canvas>
+  <div class="scroll"><table id="stats"></table></div>
+  <p class="note">按表格从上往下读。先比较是否每月恢复等权，再看只选强势 ETF 的影响，最后看转弱时留现金的影响。最大回撤衡量从一个高点到随后低点的损失。</p>
+</section>
+<section id="decision">
+  <div class="head"><h2>还原一个月的决策</h2><label>月份 <select id="month"></select></label></div>
+  <p id="rule" class="note"></p><div class="scroll"><table id="scores"></table></div>
+  <p id="position" class="result"></p>
+  <button id="reveal" type="button" aria-expanded="false">揭晓当月表现</button><p id="outcome" hidden></p>
+</section>
+<section id="checks"><h2>择时和选标的分别贡献了什么？</h2>
+  <p class="trial" id="permutation"></p><p class="note">保留每月的目标现金比例和换仓计划，将 ETF 名称按固定映射互换，重新计费并计算净值。实际交易额会随行情变化。四只基金的风险特征不同，排列名次仅作对照。</p>
+  <p class="trial" id="uncertainty"></p><p class="note">对同一个月的两组收益先做差，再用平均长度为 3 个月的连续区块重采样 2,000 次，保留部分月份之间的相关性。区间表达历史均值的不确定性。</p>
+</section>
+<section class="bounds"><h2>复现口径</h2><p id="method"></p><p id="data-note" class="note"></p><details><summary>输入快照 SHA-256</summary><code id="digest"></code></details></section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>/*SCRIPT*/</script></body></html>

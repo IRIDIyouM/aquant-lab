@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>A 股研究台 · 事件与策略研究</title>
+    <style>
+      /*__AQUANT_CSS__*/
+    </style>
+  </head>
+  <body>
+    <nav aria-label="页内导航">
+      <div>
+        <strong>A 股研究台</strong><a href="#performance">回测</a><a href="#events">公告</a
+        ><a href="#method">数据与口径</a>
+      </div>
+    </nav>
+    <header>
+      <div>
+        <h1 id="title">事件与策略研究</h1>
+        <p id="subtitle"></p>
+      </div>
+    </header>
+    <main>
+      <div id="kpis" class="kpis"></div>
+      <section id="performance">
+        <div class="head">
+          <h2>样本外回测</h2>
+          <div class="actions">
+            <button id="nav-view" aria-pressed="true">净值</button
+            ><button id="dd-view" aria-pressed="false">策略回撤</button
+            ><button id="curve-csv">导出净值 CSV</button>
+          </div>
+        </div>
+        <p id="period" class="note"></p>
+        <div id="legend" class="legend">
+          <span class="key">均线策略</span><span class="key h">买入持有</span
+          ><span class="key i" id="bench-key">指数基准</span>
+        </div>
+        <canvas
+          id="plot"
+          class="plot"
+          tabindex="0"
+          role="img"
+          aria-label="样本外净值走势图，可用左右方向键逐日查看"
+        ></canvas>
+        <div id="readout" class="readout" aria-live="polite"></div>
+        <div class="scroll"><table id="metrics"></table></div>
+        <details class="sub">
+          <summary>滚动选参与候选策略</summary>
+          <p class="note">
+            各组从相同的预热截止日开始，按训练期扣费总收益选优。并列时采用输入顺序。表内各列为当时可见的训练收益。
+          </p>
+          <div class="scroll"><table id="folds" class="nowrap"></table></div>
+        </details>
+        <details class="sub">
+          <summary id="fills-label">逐笔成交</summary>
+          <p class="note">费用与滑点金额按样本外初始净值 1 折算。成交价已含滑点。</p>
+          <button id="trades-csv">导出成交 CSV</button>
+          <div class="scroll"><table id="trades" class="nowrap"></table></div>
+        </details>
+      </section>
+      <section id="events">
+        <div class="head">
+          <h2>公告事件研究</h2>
+          <div class="actions">
+            <label for="scope">区间</label
+            ><select id="scope">
+              <option value="full">整个快照</option>
+              <option value="test">样本外起始日</option></select
+            ><label for="horizon">观察窗口</label
+            ><select id="horizon">
+              <option value="1">1 个交易日</option>
+              <option value="5" selected>5 个交易日</option>
+              <option value="20">20 个交易日</option>
+            </select>
+          </div>
+        </div>
+        <p class="note">
+          取公告日期之后首个基准交易日的开盘价，到窗口末日收盘，计算个股收益减指数收益。同类公告共享起始日时计一次。窗口缺行情时留空。
+        </p>
+        <div class="scroll"><table id="agg"></table></div>
+        <details class="sub">
+          <summary>按公告类别比较</summary>
+          <p class="note">按有效起始日数量排序。点选类别可查看公告明细。各类可能共享起始日。</p>
+          <div class="scroll"><table id="categories"></table></div>
+        </details>
+        <div class="filters">
+          <label
+            >类别
+            <select id="category">
+              <option value="">全部公告</option>
+            </select></label
+          ><label>标题 <input id="query" type="search" placeholder="例如 担保" /></label
+          ><button id="events-csv">导出筛选结果 CSV</button>
+        </div>
+        <div class="scroll"><table id="event-table"></table></div>
+        <div class="pager">
+          <span id="count"></span><button id="prev">上一页</button><button id="next">下一页</button>
+        </div>
+      </section>
+      <section id="method">
+        <h2>数据与口径</h2>
+        <dl id="facts" class="facts"></dl>
+      </section>
+    </main>
+    <script id="result" type="application/json">
+      __AQUANT_RESULT__
+    </script>
+    <script>
+      /*__AQUANT_JS__*/
+    </script>
+  </body>
+</html>

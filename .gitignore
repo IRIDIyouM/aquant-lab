@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+runs/
+snapshots/
+.venv/
+legacy/
+examples/*.json
+examples/visionox-report.html
+.env
+.env.*
